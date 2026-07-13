@@ -1,9 +1,10 @@
 import express from "express";
 import sqlite from "better-sqlite3";
-import type { User } from "./types/user.ts";
-import { isUser } from "./types/user.ts";
+import type { User } from "./type/user.ts";
+import { isUser } from "./type/user.ts";
 import db from "./db.ts";
 import { preparedStatements } from "./db.ts";
+import { isArea } from "./type/area.ts";
 
 const port = 3000;
 const app = express();
@@ -19,11 +20,31 @@ app.use(express.json());
 app.use(middleware);
 
 app.get("/", (req, res) => {
-  res.send("Hello World!");
+  res.send({
+    service: 'api',
+    status: 'larping',
+    endpoints: [
+      "GET  /pessoas",
+      "POST /pessoas",
+      "GET  /areas",
+      "POST /areas",
+      "POST /acessos/entrada",
+      "POST /acessos/saida",
+      "GET  /acessos",
+      "GET  /incidentes",
+      "POST /incidentes",
+      "GET  /relatorios/movimentacao",
+
+
+    ]
+
+
+  });
+
 });
 
 // id: int auto inc, name: str not null, age: int not null
-app.post("/users/:add", (req, res) => {
+app.post("/pessoas/:add", (req, res) => {
   if (!isUser(req.body)) {
     return res.status(400).send("Invalid fields!");
   }
@@ -31,6 +52,7 @@ app.post("/users/:add", (req, res) => {
   const result = preparedStatements.insertUser.run(
     req.body.username,
     req.body.age,
+    req.body.role,
   );
   res.status(201).json({
     id: result.lastInsertRowid,
@@ -38,7 +60,34 @@ app.post("/users/:add", (req, res) => {
   });
 });
 
-app.get("/user/:id", (req, res) => {
+// area creation
+app.post("/area/:create", (req, res) => { 
+    if (!isArea(req.body)) {
+      return res.status(400).send("Invalid fields!");
+    }
+
+    const result = preparedStatements.insertRole.run(
+      req.body.name,
+      req.body.description
+    );
+    
+    res.status(201).json({
+      id: result.lastInsertRowid,
+      ...req.body,
+    });
+});
+
+app.get("/role/:id", (req, res) => {
+  const id = Number(req.params.id);
+  
+  if (isNaN(id)) {
+    return res.status(400).send("Invalid ID");
+  }
+
+  const role = preparedStatements.getRole.get(id)
+})
+
+app.get("/pessoas/:id", (req, res) => {
   const id = Number(req.params.id);
 
   if (isNaN(id)) {
@@ -54,7 +103,7 @@ app.get("/user/:id", (req, res) => {
   res.status(200).json(user);
 });
 
-app.get("/user", (req, res) => {
+app.get("/pessoas", (req, res) => {
   const users = preparedStatements.getAllUsers.all();
 
   res.status(200).json(users);
