@@ -4,7 +4,7 @@ import type { User } from "./type/user.ts";
 import { isUser } from "./type/user.ts";
 import db from "./db.ts";
 import { preparedStatements } from "./db.ts";
-import { isArea } from "./type/area.ts";
+import { isRole } from "./type/area.ts";
 
 const port = 3000;
 const app = express();
@@ -44,7 +44,7 @@ app.get("/", (req, res) => {
 });
 
 // id: int auto inc, name: str not null, age: int not null
-app.post("/pessoas/:add", (req, res) => {
+app.post("/pessoas", (req, res) => {
   if (!isUser(req.body)) {
     return res.status(400).send("Invalid fields!");
   }
@@ -61,8 +61,8 @@ app.post("/pessoas/:add", (req, res) => {
 });
 
 // area creation
-app.post("/area/:create", (req, res) => { 
-    if (!isArea(req.body)) {
+app.post("/role", (req, res) => { 
+    if (!isRole(req.body)) {
       return res.status(400).send("Invalid fields!");
     }
 
@@ -76,7 +76,9 @@ app.post("/area/:create", (req, res) => {
       ...req.body,
     });
 });
-
+app.post("/accesso", (req, res) => {
+    
+})
 app.get("/role/:id", (req, res) => {
   const id = Number(req.params.id);
   
@@ -84,7 +86,13 @@ app.get("/role/:id", (req, res) => {
     return res.status(400).send("Invalid ID");
   }
 
-  const role = preparedStatements.getRole.get(id)
+  const role = preparedStatements.getRole.get(id);
+  
+  if (!role) {
+    return res.status(404).json("Role not found!")
+  }
+
+  res.status(200).json(role);
 })
 
 app.get("/pessoas/:id", (req, res) => {
@@ -111,4 +119,4 @@ app.get("/pessoas", (req, res) => {
 
 app.listen(port, () => {
   console.log(`Live and serving on localhost:${port}`);
-});
+}); 

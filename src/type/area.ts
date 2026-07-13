@@ -1,9 +1,9 @@
-export type Area = {
+export type Role = {
   id?: number;
   description: string;
   name: string;
 };
 
-export function isArea(obj: any): obj is Area {
+export function isRole(obj: any): obj is Role {
   return typeof obj.name === "string" && typeof obj.description === "string"; 
 }
