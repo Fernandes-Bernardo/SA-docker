@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 
 // initialize db
-const db = new Database("main.db");
+const db = new Database(process.env.DATABASE_PATH ?? "main.db");
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 

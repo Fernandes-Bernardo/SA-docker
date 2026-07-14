@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    container_name: sa-docker-api
+    ports:
+      - "3000:3000"
+    volumes:
+      - sa-docker-data:/app/data
+    environment:
+      NODE_ENV: development
+      DATABASE_PATH: /app/data/main.db
+    restart: unless-stopped
+
+volumes:
+  sa-docker-data:
